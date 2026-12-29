@@ -10,7 +10,30 @@
 <section class="demo-download" aria-label="Elves in the Net Windows demo">
 <a href="https://github.com/thesnailshell/experiment/releases/download/ElvesInTheNet/Elves_in_the_Net_Demo_03_Windows.zip"><span><span lang="ru">Скачать демо</span> / Download Demo</span></a>
 <p>Elves in the Net · Windows · RU / EN · 115 MB</p>
+<p id="demo-download-count" hidden></p>
 </section>
 <a href="elves-in-the-net/" aria-label="Elves in the Net — Эльфы в Сети, visual novel"><img src="elves-in-the-net/cover.jpg" alt="Elves in the Net — Эльфы в Сети"></a>
 <a href="experiment.html" aria-label="Experiment — Эксперимент"><img src="images/cover-lanita.jpg" alt="Эксперимент — Experiment"></a>
-</main></body></html>
+</main>
+<script>
+(async () => {
+    const counter = document.getElementById("demo-download-count");
+    const downloadLink = document.querySelector(".demo-download a");
+    try {
+        const response = await fetch("https://api.github.com/repos/thesnailshell/experiment/releases/tags/ElvesInTheNet");
+        if (!response.ok) return;
+        const release = await response.json();
+        const asset = release.assets.find(item => item.browser_download_url === downloadLink.href);
+        if (!Number.isSafeInteger(asset?.download_count) || asset.download_count < 0) return;
+        const count = asset.download_count.toLocaleString("en");
+        const russianLabel = document.createElement("span");
+        russianLabel.lang = "ru";
+        russianLabel.textContent = "Скачиваний";
+        counter.replaceChildren(russianLabel, " / Downloads · ", count);
+        counter.hidden = false;
+    } catch {
+        // Keep the download link usable if the public counter is unavailable.
+    }
+})();
+</script>
+</body></html>
